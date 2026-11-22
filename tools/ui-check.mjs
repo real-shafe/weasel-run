@@ -1,0 +1,41 @@
+// Dev-only: click through the real UI in headless Chrome and report what happened.
+//   node tools/ui-check.mjs [url] [w] [h]
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('/home/shafe/Desktop/portfolio-site/arabic-sound-lab/node_modules/playwright-core');
+const [url = 'http://localhost:8815/', w = '1280', h = '720'] = process.argv.slice(2);
+const browser = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport:{ width:+w, height:+h }, hasTouch:+w < 700 });
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+page.on('console', m => { if (m.type() === 'error' && !m.text().includes('404')) errors.push(m.text()); });
+const log = (...a) => console.log(...a);
+const st = () => page.evaluate(() => ({ state:__weasel.state, skin:localStorage.getItem('weasel-skin'), says:__weasel.g.talker.cur?.text || null, m:Math.floor(__weasel.W.dist / 32) }));
+await page.goto(url, { waitUntil:'networkidle' });
+await page.waitForTimeout(700);
+log('title', await st());
+await page.click('.skin[data-id="duchess"]');
+await page.waitForTimeout(200);
+log('after picking Duchess', await st(), await page.$eval('.tag', e => e.textContent), await page.$eval('.skin[data-id="duchess"]', e => e.getAttribute('aria-checked')));
+await page.click('#musicBtn'); await page.waitForTimeout(100);
+log('music button', await page.$eval('#musicBtn', e => e.textContent), (await st()).state);
+await page.mouse.click(+w * .2, +h * .5);
+await page.waitForTimeout(300);
+log('tap on game', await st());
+for (let i = 0; i < 6; i++){ await page.keyboard.press('Space'); await page.waitForTimeout(350); }
+log('after some jumps', await st());
+await page.evaluate(() => { __weasel.W.pw.bubbles = 0; __weasel.W.P.y += 2000; });
+await page.waitForTimeout(400);
+log('fell', await st(), 'panel visible:', await page.$eval('#overlay', e => !e.classList.contains('hidden')));
+await page.mouse.click(+w * .2, +h * .5); await page.waitForTimeout(50);
+log('early tap ignored?', (await st()).state);
+await page.waitForTimeout(900);
+log('death panel', await page.$eval('#panel h1', e => e.textContent), 'visible:', await page.$eval('#overlay', e => !e.classList.contains('hidden')));
+await page.click('.skin[data-id="rocket"]'); await page.waitForTimeout(150);
+log('pick Rocket on death panel', await st());
+await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(100);
+log('ArrowLeft', await st());
+await page.mouse.click(+w * .2, +h * .5); await page.waitForTimeout(300);
+log('tap to run again', await st());
+log('errors', errors);
+await browser.close();
