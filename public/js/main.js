@@ -58,7 +58,7 @@ function toTitle(){
 function start(seed){
   newWorld(seed);
   g.state = 'play'; g.stateT = 0; g.panelShown = false; g.acc = 0; g.speedMark = 0; g.bubbleShow = 0; g.flash = 0;
-  g.talker = createTalker(skin.id);
+  g.talker = createTalker(skin.id); g.talker.m = 0;
   hud.hidePanel();
   audio.playSong(0); audio.musicPlaying(true); audio.muffle(false);
   hud.showBanner(BIOMES[0].name);
@@ -212,6 +212,7 @@ function frame(now){
     while (g.acc >= STEP && n < 14 && g.state === 'play'){
       syncPrev();
       step(W, STEP);
+      g.talker.m = W.dist / UPM;
       updateCam(g.cam, W, STEP, view.VW, view.VH);
       if (W.ev.length) handleEvents();
       g.acc -= STEP; n++;

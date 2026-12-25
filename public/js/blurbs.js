@@ -80,12 +80,13 @@ const LINES = {
 // how pushy each kind of line is, and how often it fires
 const PRIO = { saved:3, record:3, biome:2, start:2, hello:2, fast:2, bubble:2, magnet:2, frenzy:2, spring:1, phew:1, bonk:1, stomp:1, combo:1, idle:0 };
 const CHANCE = { stomp:.75, bonk:.85, phew:.85, spring:.75 };
-// pacing: a short breather after each line, and a new idle line every few seconds of quiet.
-// Most runs are short, so the second line comes soon after the opening one.
-const QUIET = [1.1, 1.8], IDLE = [4, 6.5], AFTER_START = [1.4, 2.2];
+// pacing: during a run the weasel says at most one thing every LINE_GAP metres, whatever happens.
+// Once the gap has passed, the next event gets the line, or an idle one if nothing happens for a few seconds.
+export const LINE_GAP = 500;
+const QUIET = [1.1, 1.8], IDLE = [4, 6.5];
 
 export function createTalker(skinId){
-  return { skin:skinId, cur:null, quiet:.4, idleT:rand(3, 4), bags:{} };
+  return { skin:skinId, cur:null, quiet:.4, idleT:rand(3, 4), bags:{}, m:null, nextM:0 };
 }
 
 function draw(T, cat, key){
@@ -104,6 +105,7 @@ function draw(T, cat, key){
 
 export function say(T, cat, key){
   const p = PRIO[cat] ?? 0;
+  if (T.m !== null && T.m < T.nextM) return false;
   if (CHANCE[cat] && Math.random() > CHANCE[cat]) return false;
   // a line on screen is only cut short by something much more important, or once it has been read
   if (T.cur && (T.cur.prio >= p || (p - T.cur.prio < 2 && T.cur.age < 1.4))) return false;
@@ -112,16 +114,18 @@ export function say(T, cat, key){
   if (!text) return false;
   T.bags.last = text;
   T.cur = { text, age:0, dur:1.7 + text.length * .035, prio:p };
-  T.idleT = cat === 'start' ? rand(...AFTER_START) : rand(...IDLE);
+  T.idleT = rand(...IDLE);
+  if (T.m !== null) T.nextM = T.m + LINE_GAP;
   return true;
 }
 
+// T.m is how far the run has got in metres (main.js sets it); it stays null on the title screen, where the gap does not apply
 export function updateTalker(T, dt, playing){
   if (T.cur){
     T.cur.age += dt;
     if (T.cur.age >= T.cur.dur){ T.cur = null; T.quiet = rand(...QUIET); }
   } else {
     T.quiet -= dt;
-    if (playing){ T.idleT -= dt; if (T.idleT <= 0) say(T, 'idle'); }
+    if (playing && T.m >= T.nextM){ T.idleT -= dt; if (T.idleT <= 0) say(T, 'idle'); }
   }
 }

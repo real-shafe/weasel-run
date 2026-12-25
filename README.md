@@ -4,7 +4,7 @@ An endless one-button platformer. Pick one of four weasels and run through eight
 
 **Play:** https://weasel-run.shafe.dev
 
-- Four weasels to pick from, each with their own look and personality, and plenty to say on the way: Bandit (cocky daredevil), Duchess (posh ermine), Noodle (anxious ferret scientist) and Rocket (has never once slowed down)
+- Four weasels to pick from, each with their own look and personality, and a comment at most every 500 m: Bandit (cocky daredevil), Duchess (posh ermine), Noodle (anxious ferret scientist) and Rocket (has never once slowed down)
 - Eight biomes, 1300 m before the first one comes round again: The Meadow, Maple Hollow, Sunscorch Desert, Saltspray Coast, Frostpeak Mountains, Cinder Caldera, Glowcap Forest and Skyward Ruins, each with its own landmark, weather, critter and tune
 - Jump and double jump, magnet and coin frenzy power-ups, and bubbles that stack: each one catches you from one fall
 - It keeps getting faster, but the speed levels off before it outruns human reactions, and the camera shows more of the course the faster you go
